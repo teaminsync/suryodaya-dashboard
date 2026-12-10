@@ -190,6 +190,7 @@ export default async function LeadDetailPage({
             capabilities: outreach.capabilities,
             history: outreach.history.map((item) => ({
               status: item.status,
+              scope: item.scope,
               source: item.source,
               wording: item.wording,
               when: new Date(item.captured_at).toLocaleString(),

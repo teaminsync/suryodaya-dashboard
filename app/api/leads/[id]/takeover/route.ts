@@ -24,7 +24,14 @@ export async function POST(
   }
 
   const { id } = await params;
-  const { enabled } = await request.json();
+  
+  let enabled: unknown;
+  try {
+    const body = await request.json();
+    enabled = body.enabled;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
 
   if (typeof enabled !== "boolean") {
     return NextResponse.json({ error: "enabled (boolean) is required" }, { status: 400 });
@@ -33,19 +40,23 @@ export async function POST(
   const baseUrl = process.env.EXPRESS_INTERNAL_API_URL!;
   const secret = process.env.INTERNAL_API_SECRET!;
 
-  const response = await fetch(`${baseUrl}/internal/leads/${id}/takeover`, {
-    method: "POST",
-    headers: {
-      "X-Internal-Secret": secret,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ enabled }),
-  });
+  try {
+    const response = await fetch(`${baseUrl}/internal/leads/${id}/takeover`, {
+      method: "POST",
+      headers: {
+        "X-Internal-Secret": secret,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ enabled }),
+    });
 
-  if (!response.ok) {
-    return NextResponse.json({ error: "Failed to toggle takeover" }, { status: 502 });
+    if (!response.ok) {
+      return NextResponse.json({ error: "Failed to toggle takeover" }, { status: 502 });
+    }
+
+    const result = await response.json();
+    return NextResponse.json(result);
+  } catch {
+    return NextResponse.json({ error: "Could not reach the messaging service" }, { status: 502 });
   }
-
-  const result = await response.json();
-  return NextResponse.json(result);
 }

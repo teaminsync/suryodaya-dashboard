@@ -10,6 +10,8 @@ export function alertEventLabel(type: string | null | undefined): string {
       return "Customer wants a human";
     case "needs_followup":
       return "Needs team follow-up";
+    case "first_touch_failed":
+      return "First message to lead failed";
     default:
       return type;
   }

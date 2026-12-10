@@ -32,7 +32,7 @@ export async function getLeads(): Promise<LeadListItem[]> {
            c.instagram_username AS contact_instagram_username,
            (SELECT count(*)::int FROM leads l2 WHERE l2.contact_id IS NOT NULL AND l2.contact_id = l.contact_id) AS contact_enquiry_count,
            l.closed_at, l.closed_reason,
-           COALESCE((SELECT cs.status = 'withdrawn' FROM consents cs WHERE cs.contact_id = l.contact_id AND cs.channel = 'whatsapp' AND cs.scope = 'follow_up' AND cs.status IN ('granted', 'withdrawn') ORDER BY cs.captured_at DESC, cs.created_at DESC LIMIT 1), false) AS opted_out,
+           COALESCE((SELECT cs.status = 'withdrawn' FROM consents cs WHERE cs.contact_id = l.contact_id AND cs.channel = CASE WHEN l.source = 'instagram' THEN 'instagram' ELSE 'whatsapp' END AND cs.scope = 'follow_up' AND cs.status IN ('granted', 'withdrawn') ORDER BY cs.captured_at DESC, cs.created_at DESC LIMIT 1), false) AS opted_out,
            lm.last_direction, lm.last_message_at
     FROM leads l
     LEFT JOIN contacts c ON c.id = l.contact_id
@@ -113,7 +113,7 @@ export interface MessageItem {
   wamid: string | null;
   direction: "inbound" | "outbound";
   sender_type: "customer" | "ai" | "system" | "human";
-  message_type: "text" | "image" | "video" | "interactive" | "list";
+  message_type: "text" | "image" | "video" | "interactive" | "list" | "button";
   body: string | null;
   media_capture_id: string | null;
   channel: string;

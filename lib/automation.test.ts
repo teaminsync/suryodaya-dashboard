@@ -100,7 +100,7 @@ test("reasonLabel unknown truncated to 120", () => {
 });
 
 test("channelLabel freeform", () => {
-  assert.strictEqual(channelLabel("freeform", null), "WhatsApp message");
+  assert.strictEqual(channelLabel("freeform", null), "Free-text message");
 });
 
 test("channelLabel template with name", () => {

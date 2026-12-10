@@ -55,7 +55,7 @@ export function reasonLabel(reason: string | null): string {
 }
 
 export function channelLabel(channel: string | null, templateName: string | null): string {
-  if (channel === "freeform") return "WhatsApp message";
+  if (channel === "freeform") return "Free-text message";
   if (channel === "template") return `Template: ${templateName ?? "unknown"}`;
   return "";
 }

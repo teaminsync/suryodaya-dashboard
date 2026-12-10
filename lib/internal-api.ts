@@ -44,7 +44,8 @@ export interface OutreachInfo {
     canCopyLink: boolean;
   };
   history: Array<{
-    status: string;
+    status: "granted" | "withdrawn" | "requested";
+    scope: "follow_up" | "booking_updates";
     source: string;
     wording: string | null;
     captured_at: string;

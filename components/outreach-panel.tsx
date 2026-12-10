@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import {
+  scopeLabel,
+  sourceLabel as consentSourceLabel,
+  statusLabel as consentStatusLabel,
+  statusTone as consentStatusTone,
+} from "@/lib/consent-labels";
 
 interface OutreachPanelProps {
   leadId: string;
@@ -27,7 +33,8 @@ interface OutreachPanelProps {
       canCopyLink: boolean;
     };
     history: Array<{
-      status: string;
+      status: "granted" | "withdrawn" | "requested";
+      scope: "follow_up" | "booking_updates";
       source: string;
       wording: string | null;
       when: string;
@@ -158,13 +165,6 @@ export function OutreachPanel({ leadId, leadLabel, outreach }: OutreachPanelProp
     return "Something went wrong. Please try again.";
   };
 
-  const sourceLabel = (source: string) => {
-    if (source === "staff_recorded") return "Recorded by staff";
-    if (source === "template_reply") return "Customer tapped Yes on the follow-up";
-    if (source === "customer_stop") return "Customer sent STOP";
-    return source;
-  };
-
   return (
     <Card>
       <CardHeader>
@@ -236,18 +236,26 @@ export function OutreachPanel({ leadId, leadLabel, outreach }: OutreachPanelProp
           <h4 className="font-semibold text-sm">Consent history</h4>
           {history.length > 0 ? (
             <div className="space-y-2">
-              {history.map((item, index) => (
-                <div key={index} className="text-sm border-l-2 pl-3 py-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge variant={item.status === "granted" ? "default" : "destructive"}>
-                      {item.status}
-                    </Badge>
-                    <span className="text-gray-600">{sourceLabel(item.source)}</span>
-                    <span className="text-gray-500 text-xs">{item.when}</span>
+              {history.map((item, index) => {
+                const tone = consentStatusTone(item.status);
+                const badgeVariant =
+                  tone === "good"
+                    ? "default"
+                    : tone === "bad"
+                      ? "destructive"
+                      : "secondary";
+                return (
+                  <div key={index} className="text-sm border-l-2 pl-3 py-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Badge variant={badgeVariant}>{consentStatusLabel(item.status)}</Badge>
+                      <span className="text-xs text-gray-600">{scopeLabel(item.scope)}</span>
+                      <span className="text-gray-600">{consentSourceLabel(item.source)}</span>
+                      <span className="text-gray-500 text-xs">{item.when}</span>
+                    </div>
+                    {item.wording && <p className="text-gray-700">{item.wording}</p>}
                   </div>
-                  {item.wording && <p className="text-gray-700">{item.wording}</p>}
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="text-sm text-gray-500">No consent history yet.</p>

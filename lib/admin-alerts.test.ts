@@ -85,3 +85,7 @@ test("alertStatusTone: undefined", () => {
 test("alertEventLabel: calendar_failed", () => {
   assert.equal(alertEventLabel("calendar_failed"), "Survey booked, calendar not updated");
 });
+
+test("alertEventLabel: first_touch_failed", () => {
+  assert.equal(alertEventLabel("first_touch_failed"), "First message to lead failed");
+});

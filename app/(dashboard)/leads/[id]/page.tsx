@@ -2,6 +2,7 @@ import { getLeadById, getMediaCapturesForLead, getMessagesForLead, getContactByI
 import { createSignedUrl } from "@/lib/storage";
 import { getMoveQuote, getOutreach, getLeadAutomation } from "@/lib/internal-api";
 import { contactLabel } from "@/lib/contact-label";
+import { followUpConsentState } from "@/lib/consent-labels";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -211,7 +212,13 @@ export default async function LeadDetailPage({
           </CardContent>
         </Card>
       ) : (
-        <AutomationPanel leadId={id} initial={automation} />
+        <AutomationPanel
+          leadId={id}
+          initial={automation}
+          followUpConsent={
+            outreach ? followUpConsentState(outreach.history) : "unknown"
+          }
+        />
       )}
 
       <ChatPanel

@@ -113,3 +113,10 @@ export function cancelErrorMessage(code: string | undefined): string {
   if (code === "invalid") return "Invalid request";
   return "Something went wrong. Please try again.";
 }
+
+export function upcomingNote(kind: string, followUpConsent: "allowed" | "stopped" | "unknown"): string | null {
+  if (kind === "nudge_template" && followUpConsent !== "allowed") {
+    return "Will be skipped unless the customer agrees to follow-ups";
+  }
+  return null;
+}

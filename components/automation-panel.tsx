@@ -14,14 +14,17 @@ import {
   formatWhen,
   timeUntil,
   cancelErrorMessage,
+  upcomingNote,
 } from "@/lib/automation";
+import type { ConsentState } from "@/lib/consent-labels";
 
 interface AutomationPanelProps {
   leadId: string;
   initial: AutomationInfo;
+  followUpConsent: ConsentState;
 }
 
-export function AutomationPanel({ leadId, initial }: AutomationPanelProps) {
+export function AutomationPanel({ leadId, initial, followUpConsent }: AutomationPanelProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -78,6 +81,7 @@ export function AutomationPanel({ leadId, initial }: AutomationPanelProps) {
             <div className="space-y-2">
               {initial.upcoming.map((item, index) => {
                 const now = new Date();
+                const note = upcomingNote(item.kind, followUpConsent);
                 return (
                   <div key={index} className="text-sm border-l-2 pl-3 py-1 flex items-start justify-between gap-2">
                     <div className="flex-1">
@@ -85,6 +89,9 @@ export function AutomationPanel({ leadId, initial }: AutomationPanelProps) {
                       <div className="text-gray-600 text-xs">
                         {formatWhen(item.dueAt)} • {timeUntil(item.dueAt, now)}
                       </div>
+                      {note && (
+                        <div className="text-xs text-gray-500 mt-1">{note}</div>
+                      )}
                     </div>
                     <Button
                       variant="outline"

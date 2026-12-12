@@ -8,6 +8,7 @@ import {
   formatWhen,
   timeUntil,
   cancelErrorMessage,
+  upcomingNote,
 } from "./automation";
 
 test("statusLabel sent returns Sent", () => {
@@ -211,4 +212,32 @@ test("cancelErrorMessage undefined", () => {
 
 test("cancelErrorMessage unknown", () => {
   assert.strictEqual(cancelErrorMessage("unknown_code"), "Something went wrong. Please try again.");
+});
+
+test("upcomingNote: nudge_template without consent returns note", () => {
+  assert.strictEqual(
+    upcomingNote("nudge_template", "unknown"),
+    "Will be skipped unless the customer agrees to follow-ups"
+  );
+});
+
+test("upcomingNote: nudge_template with stopped consent returns note", () => {
+  assert.strictEqual(
+    upcomingNote("nudge_template", "stopped"),
+    "Will be skipped unless the customer agrees to follow-ups"
+  );
+});
+
+test("upcomingNote: nudge_template with allowed consent returns null", () => {
+  assert.strictEqual(
+    upcomingNote("nudge_template", "allowed"),
+    null
+  );
+});
+
+test("upcomingNote: other kind returns null", () => {
+  assert.strictEqual(
+    upcomingNote("reminder", "unknown"),
+    null
+  );
 });

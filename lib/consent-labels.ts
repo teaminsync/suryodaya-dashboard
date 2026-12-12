@@ -29,3 +29,35 @@ export function statusTone(status: "granted" | "withdrawn" | "requested"): Statu
   if (status === "requested") return "neutral";
   return "neutral";
 }
+
+type ConsentHistoryItem = {
+  status: "granted" | "withdrawn" | "requested";
+  scope: "follow_up" | "booking_updates";
+  [key: string]: unknown;
+};
+
+export type ConsentState = "allowed" | "stopped" | "unknown";
+
+export function reminderConsentState(history: ConsentHistoryItem[]): ConsentState {
+  const relevantItem = history.find(
+    (item) => item.status === "granted" || item.status === "withdrawn"
+  );
+
+  if (!relevantItem) return "unknown";
+  if (relevantItem.status === "granted") return "allowed";
+  if (relevantItem.status === "withdrawn") return "stopped";
+  return "unknown";
+}
+
+export function followUpConsentState(history: ConsentHistoryItem[]): ConsentState {
+  const relevantItem = history.find(
+    (item) =>
+      item.scope === "follow_up" &&
+      (item.status === "granted" || item.status === "withdrawn")
+  );
+
+  if (!relevantItem) return "unknown";
+  if (relevantItem.status === "granted") return "allowed";
+  if (relevantItem.status === "withdrawn") return "stopped";
+  return "unknown";
+}

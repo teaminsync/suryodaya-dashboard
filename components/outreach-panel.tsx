@@ -13,6 +13,7 @@ import {
   sourceLabel as consentSourceLabel,
   statusLabel as consentStatusLabel,
   statusTone as consentStatusTone,
+  reminderConsentState,
 } from "@/lib/consent-labels";
 
 interface OutreachPanelProps {
@@ -70,6 +71,13 @@ export function OutreachPanel({ leadId, leadLabel, outreach }: OutreachPanelProp
     return <Badge variant="secondary">No consent recorded</Badge>;
   };
 
+  const reminderBadge = () => {
+    const state = reminderConsentState(history);
+    if (state === "allowed") return <Badge className="bg-green-600">Survey reminders: allowed</Badge>;
+    if (state === "stopped") return <Badge variant="destructive">Survey reminders: stopped</Badge>;
+    return <Badge variant="secondary">Survey reminders: not recorded</Badge>;
+  };
+
   const actionMessage = () => {
     if (status.action === "offer_click_to_chat") {
       return "No recorded consent. Ask the customer to tap the link below (that starts the chat from their side), or record consent after speaking to them.";
@@ -84,7 +92,7 @@ export function OutreachPanel({ leadId, leadLabel, outreach }: OutreachPanelProp
       return "There is no phone number on file. Call or email the customer.";
     }
     if (status.action === "blocked_opted_out") {
-      return "The customer opted out. Do not message them. Only the customer can turn follow-ups back on.";
+      return "The customer opted out of follow-up messages. You can still reply in the chat while the 24-hour window is open. Only the customer can turn follow-ups back on.";
     }
     return status.reason;
   };
@@ -173,6 +181,7 @@ export function OutreachPanel({ leadId, leadLabel, outreach }: OutreachPanelProp
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
           {consentBadge()}
+          {reminderBadge()}
           <Badge variant="secondary">
             {status.windowOpen ? "24-hour window open" : "24-hour window closed"}
           </Badge>

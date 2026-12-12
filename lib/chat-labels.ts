@@ -30,3 +30,19 @@ export function friendlyTapLabel(messageType: string, body: string | null): stri
 
   return knownLabels[body] ?? `Tapped: ${body}`;
 }
+
+export function formatInteractiveMessage(
+  messageType: string,
+  body: string | null,
+  direction: "inbound" | "outbound"
+): string {
+  if (messageType !== "interactive" && messageType !== "button") {
+    return body || "";
+  }
+
+  if (direction === "inbound") {
+    return friendlyTapLabel(messageType, body);
+  }
+
+  return body || "";
+}

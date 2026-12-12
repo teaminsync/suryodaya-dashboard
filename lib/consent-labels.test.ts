@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scopeLabel, sourceLabel, statusLabel, statusTone } from "./consent-labels";
+import { scopeLabel, sourceLabel, statusLabel, statusTone, reminderConsentState, followUpConsentState } from "./consent-labels";
 
 test("scopeLabel follow_up", () => {
   assert.strictEqual(scopeLabel("follow_up"), "Follow-ups");
@@ -64,4 +64,93 @@ test("statusTone withdrawn", () => {
 
 test("statusTone requested", () => {
   assert.strictEqual(statusTone("requested"), "neutral");
+});
+
+test("reminderConsentState: empty history returns unknown", () => {
+  assert.strictEqual(reminderConsentState([]), "unknown");
+});
+
+test("reminderConsentState: requested only returns unknown", () => {
+  const history = [
+    { status: "requested" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(reminderConsentState(history), "unknown");
+});
+
+test("reminderConsentState: granted returns allowed", () => {
+  const history = [
+    { status: "granted" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(reminderConsentState(history), "allowed");
+});
+
+test("reminderConsentState: granted then withdrawn returns granted (newest first)", () => {
+  const history = [
+    { status: "granted" as const, scope: "follow_up" as const },
+    { status: "withdrawn" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(reminderConsentState(history), "allowed");
+});
+
+test("reminderConsentState: withdrawn then later booking_updates grant returns allowed", () => {
+  const history = [
+    { status: "granted" as const, scope: "booking_updates" as const },
+    { status: "withdrawn" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(reminderConsentState(history), "allowed");
+});
+
+test("reminderConsentState: withdrawn returns stopped", () => {
+  const history = [
+    { status: "withdrawn" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(reminderConsentState(history), "stopped");
+});
+
+test("followUpConsentState: empty history returns unknown", () => {
+  assert.strictEqual(followUpConsentState([]), "unknown");
+});
+
+test("followUpConsentState: requested only returns unknown", () => {
+  const history = [
+    { status: "requested" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(followUpConsentState(history), "unknown");
+});
+
+test("followUpConsentState: follow_up granted returns allowed", () => {
+  const history = [
+    { status: "granted" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(followUpConsentState(history), "allowed");
+});
+
+test("followUpConsentState: follow_up granted then withdrawn returns granted (newest first)", () => {
+  const history = [
+    { status: "granted" as const, scope: "follow_up" as const },
+    { status: "withdrawn" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(followUpConsentState(history), "allowed");
+});
+
+test("followUpConsentState: withdrawn then later booking_updates grant returns stopped", () => {
+  const history = [
+    { status: "granted" as const, scope: "booking_updates" as const },
+    { status: "withdrawn" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(followUpConsentState(history), "stopped");
+});
+
+test("followUpConsentState: follow_up withdrawn returns stopped", () => {
+  const history = [
+    { status: "withdrawn" as const, scope: "follow_up" as const },
+  ];
+  assert.strictEqual(followUpConsentState(history), "stopped");
+});
+
+test("followUpConsentState: only booking_updates granted returns unknown", () => {
+  const history = [
+    { status: "granted" as const, scope: "booking_updates" as const },
+  ];
+  assert.strictEqual(followUpConsentState(history), "unknown");
 });

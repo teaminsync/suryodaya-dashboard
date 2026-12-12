@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { friendlyTapLabel } from "@/lib/chat-labels";
+import { formatInteractiveMessage } from "@/lib/chat-labels";
 import { sendErrorMessage } from "@/lib/send-errors";
 import type { MessageItem } from "@/lib/queries";
 
@@ -152,7 +152,7 @@ export function ChatPanel({
     if (m.message_type === "image") return "[Photo received - see Captures below]";
     if (m.message_type === "video") return "[Video received - see Captures below]";
     if (m.message_type === "interactive" || m.message_type === "button") {
-      return friendlyTapLabel(m.message_type, m.body);
+      return formatInteractiveMessage(m.message_type, m.body, m.direction);
     }
     if (m.message_type === "list") return "[Quick Options menu sent]";
     return m.body;

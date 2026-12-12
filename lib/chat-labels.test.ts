@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { friendlyTapLabel } from "./chat-labels";
+import { friendlyTapLabel, formatInteractiveMessage } from "./chat-labels";
 
 test("friendlyTapLabel text message returns body", () => {
   assert.strictEqual(friendlyTapLabel("text", "Hello world"), "Hello world");
@@ -92,4 +92,96 @@ test("friendlyTapLabel unknown id", () => {
 
 test("friendlyTapLabel unknown payload", () => {
   assert.strictEqual(friendlyTapLabel("button", "some_custom_id"), "Tapped: some_custom_id");
+});
+
+test("formatInteractiveMessage: inbound interactive shows tap label", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("interactive", "consent_yes", "inbound"),
+    "Tapped: Yes, that's fine"
+  );
+});
+
+test("formatInteractiveMessage: outbound interactive shows body text", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("interactive", "Do you want to continue?", "outbound"),
+    "Do you want to continue?"
+  );
+});
+
+test("formatInteractiveMessage: inbound button shows tap label", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("button", "nudge_not_now", "inbound"),
+    "Tapped: Not now"
+  );
+});
+
+test("formatInteractiveMessage: outbound button shows body text", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("button", "consent_question", "outbound"),
+    "consent_question"
+  );
+});
+
+test("formatInteractiveMessage: outbound with null body returns empty string", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("button", null, "outbound"),
+    ""
+  );
+});
+
+test("formatInteractiveMessage: text message returns body regardless of direction", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("text", "Hello", "inbound"),
+    "Hello"
+  );
+  assert.strictEqual(
+    formatInteractiveMessage("text", "Hello", "outbound"),
+    "Hello"
+  );
+});
+
+test("formatInteractiveMessage: inbound interactive shows tap label", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("interactive", "consent_yes", "inbound"),
+    "Tapped: Yes, that's fine"
+  );
+});
+
+test("formatInteractiveMessage: outbound interactive shows body text", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("interactive", "Do you want to continue?", "outbound"),
+    "Do you want to continue?"
+  );
+});
+
+test("formatInteractiveMessage: inbound button shows tap label", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("button", "nudge_not_now", "inbound"),
+    "Tapped: Not now"
+  );
+});
+
+test("formatInteractiveMessage: outbound button shows body text", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("button", "consent_question", "outbound"),
+    "consent_question"
+  );
+});
+
+test("formatInteractiveMessage: outbound with null body returns empty string", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("button", null, "outbound"),
+    ""
+  );
+});
+
+test("formatInteractiveMessage: text message returns body regardless of direction", () => {
+  assert.strictEqual(
+    formatInteractiveMessage("text", "Hello", "inbound"),
+    "Hello"
+  );
+  assert.strictEqual(
+    formatInteractiveMessage("text", "Hello", "outbound"),
+    "Hello"
+  );
 });
